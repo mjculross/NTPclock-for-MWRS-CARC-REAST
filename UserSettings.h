@@ -65,7 +65,7 @@ typedef enum
 #define DEFAULT_DATE_ABOVE_MONTH   true               // "12 Feb" vs. "Feb 12"
 
 #define DEFAULT_5VDC_DISPLAY       true
-#define DEFAULT_12VDC_DISPLAY      true
+#define DEFAULT_12VDC_DISPLAY     false
 
 typedef enum
 {

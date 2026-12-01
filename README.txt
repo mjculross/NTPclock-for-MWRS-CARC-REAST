@@ -191,4 +191,14 @@ Rev History:   11/27/20   Initial GitHub commit
                           module). Added #pragma message line to indicate default
                           target for ESP32 S2 mini when not otherwise selected in
                           tft_setup.h
-
+               11/30/26   Thanks to Mike KF5DEY & his AI assistants, grok & Cursor,
+                          added AI suggested enhancements/bug fixes (handle null
+                          pointers when parsing weather XML data, range constrain
+                          colors, length constrain strings written to fixed sized
+                          variables, remove duplicated writes of screen brightness).
+                          Remove the prior restriction where, if GPS was just enabled,
+                          & the processor is an ESP32-S2-mini, then disable Solar
+                          data display (previously failed due to insufficient stack
+                          space...combination of AI suggestions & updated ESP32 board
+                          support package to 4.0.0 improved stack usage so much that
+                          this restriction is no longer necessary !!).

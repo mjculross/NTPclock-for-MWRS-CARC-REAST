@@ -19,7 +19,7 @@
 //
 // Revision History: (see the README.txt file for detailed revision history)
 
-#define VERSION_TIMESTAMP "20261104-2100"
+#define VERSION_TIMESTAMP "20261130-1030"
 
 // NOTE: In order to successfully build this software for your NTPclock hardware, appropriate selections
 //       for the actual processor in use must be made in the Arduino IDE.  Likewise, appropriate
@@ -103,23 +103,23 @@
 
 
 #if defined(ARDUINO_LOLIN_S3_MINI)
-#pragma message "Processor: LOLIN S3 Mini (selected in Arduino IDE)"
+#pragma message "INFO: Processor: LOLIN S3 Mini (selected in Arduino IDE)"
 #endif
 
 #if defined(ARDUINO_LOLIN_S2_MINI)
-#pragma message "Processor: LOLIN S2 Mini (selected in Arduino IDE)"
+#pragma message "INFO: Processor: LOLIN S2 Mini (selected in Arduino IDE)"
 #endif
 
 #if defined(CARC_V4_ESP32S3_MINI)
-#pragma message "Target: CARC_V4_ESP32S3_MINI (selected in tft_setup.h)"
+#pragma message "INFO: Target: CARC_V4_ESP32S3_MINI (selected in tft_setup.h)"
 #endif
 
 #if defined(MWRS_ESP32S3_MINI)
-#pragma message "Target: MWRS_ESP32S3_MINI (selected in tft_setup.h)"
+#pragma message "INFO: Target: MWRS_ESP32S3_MINI (selected in tft_setup.h)"
 #endif
 
 #if !defined(CARC_V4_ESP32S3_MINI) && !defined(MWRS_ESP32S3_MINI)
-#pragma message "Target: (default ESP32 S2 mini, unless otherwise selected in tft_setup.h)"
+#pragma message "INFO: Target: (default ESP32 S2 mini, unless otherwise selected in tft_setup.h)"
 #endif
 
 #include <SparkFun_u-blox_GNSS_Arduino_Library.h>
@@ -426,7 +426,7 @@ boolean hourLeadingZero = DEFAULT_HOUR_LEADING_ZERO;
 boolean dateLeadingZero = DEFAULT_DATE_LEADING_ZERO;
 boolean dateAboveMonth  = DEFAULT_DATE_ABOVE_MONTH;
 
-#define NUMBER_OF_VOLTAGE_AVERAGES 16
+#define NUMBER_OF_VOLTAGE_AVERAGES 10
 
 boolean fiveVoltDisplay   = DEFAULT_5VDC_DISPLAY;
 String fiveVoltCorrection = "1.0";
@@ -1530,6 +1530,266 @@ void getSolarData(void)
 }  // getSolarData()
 
 
+//void getWeatherData(void)
+//{
+//   if ((getWiFiStatus() == WIFI_NET_CONNECTED) && (showMode & SHOW_MODE_WEATHER_BIT_MASK)) // only fetch weather data if WiFi is connected AND weather is currently selected for display
+//   {
+//      if (--weatherDelayCount <= 0)
+//      {
+//         const String baseURL        = "http://api.openweathermap.org/data/2.5/weather";
+//         const String latTag         = "?lat=";
+//         const String lonTag         = "&lon=";
+//         const String unitsImperial  = "&units=imperial";
+//         const String unitsMetric    = "&units=metric";
+//         const String modeTag        = "&mode=json";
+//
+//         updateDisplayFlag = true;
+//
+//         weatherDelayCount = weatherFetchIntervalInSeconds + 1;                // cause it to drift away from being right on every minute
+//
+//         String WEATHER_URL = baseURL + latTag + gpsManualLat + lonTag + gpsManualLon;
+//
+//         if (useMetric)
+//         {
+//            WEATHER_URL += unitsMetric + modeTag + appID;
+//         } else {
+//            WEATHER_URL += unitsImperial + modeTag + appID;
+//         }
+//
+//         char text[200];
+//
+//         if (debugWeather)
+//         {
+//            Serial.print("Sending Weather HTTP request to: ");
+//            Serial.println(WEATHER_URL);
+//         }
+//
+//         HTTPClient clientHttp;
+//         if (clientHttp.begin(WEATHER_URL))                                   // Open the URL connection
+//         {
+//            int httpResponseCode = clientHttp.GET();                          // Get the response code
+//
+//            if (httpResponseCode > 0)
+//            {
+//               if (httpResponseCode == HTTP_CODE_OK)
+//               {
+//                  String payloadStr = clientHttp.getString();
+//
+//                  if (payloadStr.length() > 0)
+//                  {
+//                     if (debugWeather)
+//                     {
+//                        Serial.println(payloadStr);
+//                     }
+//
+//                     // Parse JSON
+//                     DynamicJsonDocument doc(768);
+//                     deserializeJson(doc, payloadStr);
+//
+//                     weatherUnixTimestamp = (time_t)(doc["dt"]) + (time_t)(doc["timezone"]);
+//
+//                     if (debugWeather)
+//                     {
+//                        strftime(text, sizeof(text), "Last updated: %Y-%m-%d %H:%M", gmtime(&weatherUnixTimestamp));
+//                        Serial.println(text);
+//                     }
+//
+//                     const char* loc = doc["name"];
+//                     sprintf(weatherLocation, "%s", loc);
+//
+//                     if (debugWeather)
+//                     {
+//                        Serial.print("Location: ");
+//                        Serial.println(weatherLocation);
+//                     }
+//
+//                     const float lat = doc["coord"]["lat"];
+//                     sprintf(weatherLat, "%.6f", lat);
+//
+//                     if (debugWeather)
+//                     {
+//                        Serial.print("Latitude: ");
+//                        Serial.print(weatherLat);
+//                        Serial.print("   ");
+//                     }
+//
+//                     const float lon = doc["coord"]["lon"];
+//                     sprintf(weatherLon, "%.6f", lon);
+//
+//                     if (debugWeather)
+//                     {
+//                        Serial.print("Longitude: ");
+//                        Serial.println(weatherLon);
+//                     }
+//
+//                     const char* w_main = doc["weather"][0]["main"];
+//                     sprintf(weatherConditions, "%s", w_main);
+//
+//                     if (debugWeather)
+//                     {
+//                        Serial.print("Weather: ");
+//                        Serial.print(w_main);
+//                     }
+//
+//                     const char* w_description = doc["weather"][0]["description"];
+//                     sprintf(weatherDetails, "%s", w_description);
+//
+//                     if (debugWeather)
+//                     {
+//                        Serial.print(" (");
+//                        Serial.print(w_description);
+//                        Serial.println(")");
+//                     }
+//
+//                     const float temp = doc["main"]["temp"];
+//                     weatherTemp = (int)round(temp);
+//
+//                     if (debugWeather)
+//                     {
+//                        Serial.print("Temperature: ");
+//                        Serial.print((int)round(temp));
+//                        if (useMetric)
+//                        {
+//                           Serial.print("°C   ");
+//                        } else {
+//                           Serial.print("°F   ");
+//                        }
+//                     }
+//
+//                     const float feels = doc["main"]["feels_like"];
+//                     weatherFeels = (int)round(feels);
+//
+//                     if (debugWeather)
+//                     {
+//                        Serial.print("Feels like: ");
+//                        Serial.print((int)round(feels));
+//                        if (useMetric)
+//                        {
+//                           Serial.print("°C   ");
+//                        } else {
+//                           Serial.print("°F   ");
+//                        }
+//                     }
+//
+//                     const int humidity = doc["main"]["humidity"];
+//                     weatherHumidity = (int)round(humidity);
+//
+//                     if (debugWeather)
+//                     {
+//                        Serial.print("Humidity: ");
+//                        Serial.print(humidity);
+//                        Serial.println("%");
+//                     }
+//
+//                     float wind_speed = doc["wind"]["speed"];
+//                     float wind_deg = doc["wind"]["deg"];
+//                     float wind_gust = doc["wind"]["gust"];
+//                     weatherWind = (int)round(wind_speed);
+//                     weatherDirection = (int)round(wind_deg);
+//                     weatherGust = (int)round(wind_gust);
+//
+//                     if (debugWeather)
+//                     {
+//                        Serial.print("Winds: ");
+//                        Serial.print((int)round(wind_speed));
+//                        if ((int)round(wind_gust) > 0)
+//                        {
+//                           Serial.print("-");
+//                           Serial.print((int)round(wind_gust));
+//                        }
+//                        if (useMetric)
+//                        {
+//                           Serial.print(" kph at ");
+//                        } else {
+//                           Serial.print(" mph at ");
+//                        }
+//                        Serial.print((int)round(wind_deg));
+//                        Serial.println("°");
+//                     }
+//
+//                     weatherUnixSunrise = (time_t)(doc["sys"]["sunrise"]) + (time_t)(doc["timezone"]);
+//                     weatherUnixSunset = (time_t)(doc["sys"]["sunset"]) + (time_t)(doc["timezone"]);
+//
+//                     if (debugWeather)
+//                     {
+//                        strftime(text, sizeof(text), "Sunrise: %H:%M", gmtime(&weatherUnixSunrise));
+//                        strftime(&text[strlen(text)], sizeof(text) - strlen(text), "   Sunset: %H:%M", gmtime(&weatherUnixSunset));
+//                        Serial.println(text);
+//
+//                        Serial.println("");
+//                     }
+//                  } else {
+//                     Serial.println("clientHttp.getString() return payload was empty");
+//                  }
+//               } else {
+//                  if (httpResponseCode == 401)
+//                  {
+//                     if (debugWeather)
+//                     {
+//                        Serial.println("Error on Weather HTTP request: Invalid or missing apiID token");
+//                     }
+//                  }
+//
+//                  // reset indicators that data is no longer valid
+//                  weatherLocation[0] = 0x00;
+//                  weatherTemp = 0;
+//               }
+//            } else {
+//               if (debugWeather)
+//               {
+//                  Serial.print("Error on Weather HTTP request: ");
+//                  Serial.println(httpResponseCode);
+//               }
+//
+//               // reset indicators that data is no longer valid
+//               weatherLocation[0] = 0x00;
+//               weatherTemp = 0;
+//
+//               // try again in how long
+//               weatherDelayCount = WEATHER_FAIL_RETRY_INTERVAL_IN_SECONDS;
+//            }
+//         } else {
+//            if (debugWeather)
+//            {
+//               Serial.print("Error on Weather HTTP begin()");
+//            }
+//
+//            // reset indicators that data is no longer valid
+//            weatherLocation[0] = 0x00;
+//            weatherTemp = 0;
+//
+//            // try again in how long
+//            weatherDelayCount = WEATHER_FAIL_RETRY_INTERVAL_IN_SECONDS;
+//         }
+//
+//         clientHttp.end();
+//
+//         updateDisplayFlag = false;
+//      }
+//   } else {
+//      if (--weatherDelayCount <= 0)
+//      {
+//         if (debugWeather)
+//         {
+//            if (getWiFiStatus() != WIFI_NET_CONNECTED)
+//            {
+//               Serial.println("Weather data unavailable - WiFi is not connected");
+//            } else {
+//               Serial.println("Weather data unavailable - Weather is not currently selected for display");
+//            }
+//         }
+//      }
+//
+//      // reset indicators that data is no longer valid
+//      weatherLocation[0] = 0x00;
+//      weatherTemp = 0;
+//
+//      // try again in how long
+//      weatherDelayCount = WEATHER_FAIL_RETRY_INTERVAL_IN_SECONDS;
+//   }
+//}  // getWeatherData()
+
+
 void getWeatherData(void)
 {
    if ((getWiFiStatus() == WIFI_NET_CONNECTED) && (showMode & SHOW_MODE_WEATHER_BIT_MASK)) // only fetch weather data if WiFi is connected AND weather is currently selected for display
@@ -1565,6 +1825,7 @@ void getWeatherData(void)
          }
 
          HTTPClient clientHttp;
+
          if (clientHttp.begin(WEATHER_URL))                                   // Open the URL connection
          {
             int httpResponseCode = clientHttp.GET();                          // Get the response code
@@ -1577,146 +1838,238 @@ void getWeatherData(void)
 
                   if (payloadStr.length() > 0)
                   {
-                     if (debugWeather)
+                     char pLoad[payloadStr.length() + 16];
+                     payloadStr.toCharArray(pLoad, payloadStr.length());
+
+                     // make sure that the JSON string is properly terminated
+                     uint16_t pLoadLen = strlen(pLoad);
+
+                     if (pLoad[pLoadLen - 1] != '}')
                      {
-                        Serial.println(payloadStr);
+                        pLoad[pLoadLen] = '}';
+                        pLoad[pLoadLen + 1] = 0x00;
                      }
 
-                     // Parse JSON
-                     DynamicJsonDocument doc(768);
-                     deserializeJson(doc, payloadStr);
-
-                     weatherUnixTimestamp = (time_t)(doc["dt"]) + (time_t)(doc["timezone"]);
-
                      if (debugWeather)
                      {
-                        strftime(text, sizeof(text), "Last updated: %Y-%m-%d %H:%M", gmtime(&weatherUnixTimestamp));
-                        Serial.println(text);
+                        Serial.println(pLoad);
                      }
 
-                     const char* loc = doc["name"];
-                     sprintf(weatherLocation, "%s", loc);
+                     JsonDocument doc;
+                     DeserializationError error = deserializeJson(doc, pLoad);
 
-                     if (debugWeather)
-                     {
-                        Serial.print("Location: ");
-                        Serial.println(weatherLocation);
-                     }
+                     if (error) {
+                        Serial.print(F("deserializeJson() failed: "));
+                        Serial.println(error.f_str());
+                     } else {
+                        weatherUnixTimestamp = (time_t)(doc["dt"]) + (time_t)(doc["timezone"]);
 
-                     const float lat = doc["coord"]["lat"];
-                     sprintf(weatherLat, "%.6f", lat);
-
-                     if (debugWeather)
-                     {
-                        Serial.print("Latitude: ");
-                        Serial.print(weatherLat);
-                        Serial.print("   ");
-                     }
-
-                     const float lon = doc["coord"]["lon"];
-                     sprintf(weatherLon, "%.6f", lon);
-
-                     if (debugWeather)
-                     {
-                        Serial.print("Longitude: ");
-                        Serial.println(weatherLon);
-                     }
-
-                     const char* w_main = doc["weather"][0]["main"];
-                     sprintf(weatherConditions, "%s", w_main);
-
-                     if (debugWeather)
-                     {
-                        Serial.print("Weather: ");
-                        Serial.print(w_main);
-                     }
-
-                     const char* w_description = doc["weather"][0]["description"];
-                     sprintf(weatherDetails, "%s", w_description);
-
-                     if (debugWeather)
-                     {
-                        Serial.print(" (");
-                        Serial.print(w_description);
-                        Serial.println(")");
-                     }
-
-                     const float temp = doc["main"]["temp"];
-                     weatherTemp = (int)round(temp);
-
-                     if (debugWeather)
-                     {
-                        Serial.print("Temperature: ");
-                        Serial.print((int)round(temp));
-                        if (useMetric)
+                        if (debugWeather)
                         {
-                           Serial.print("°C   ");
+                           if (doc["dt"].isNull() || doc["timezone"].isNull())
+                           {
+                              sprintf(text, "%s", "Last updated: (unavailable)");
+                           } else {
+                              strftime(text, sizeof(text), "Last updated: %Y-%m-%d %H:%M", gmtime(&weatherUnixTimestamp));
+                           }
+                           Serial.println(text);
+                        }
+
+                        const char* loc = doc["name"];
+
+                        if (!doc["name"].isNull())
+                        {
+                           snprintf(weatherLocation, sizeof(weatherLocation), "%s", loc);
                         } else {
-                           Serial.print("°F   ");
+                           snprintf(weatherLocation, sizeof(weatherLocation), "%s", "(no location)");
                         }
-                     }
 
-                     const float feels = doc["main"]["feels_like"];
-                     weatherFeels = (int)round(feels);
-
-                     if (debugWeather)
-                     {
-                        Serial.print("Feels like: ");
-                        Serial.print((int)round(feels));
-                        if (useMetric)
+                        if (debugWeather)
                         {
-                           Serial.print("°C   ");
+                           Serial.print("Location: ");
+                           Serial.println(weatherLocation);
+                        }
+
+                        const float lat = doc["coord"]["lat"];
+
+                        if (!doc["coord"]["lat"].isNull())
+                        {
+                           snprintf(weatherLat, sizeof(weatherLat), "%.6f", lat);
                         } else {
-                           Serial.print("°F   ");
+                           snprintf(weatherLat, sizeof(weatherLat), "%.6f", "0.000000");
                         }
-                     }
 
-                     const int humidity = doc["main"]["humidity"];
-                     weatherHumidity = (int)round(humidity);
-
-                     if (debugWeather)
-                     {
-                        Serial.print("Humidity: ");
-                        Serial.print(humidity);
-                        Serial.println("%");
-                     }
-
-                     float wind_speed = doc["wind"]["speed"];
-                     float wind_deg = doc["wind"]["deg"];
-                     float wind_gust = doc["wind"]["gust"];
-                     weatherWind = (int)round(wind_speed);
-                     weatherDirection = (int)round(wind_deg);
-                     weatherGust = (int)round(wind_gust);
-
-                     if (debugWeather)
-                     {
-                        Serial.print("Winds: ");
-                        Serial.print((int)round(wind_speed));
-                        if ((int)round(wind_gust) > 0)
+                        if (debugWeather)
                         {
-                           Serial.print("-");
-                           Serial.print((int)round(wind_gust));
+                           Serial.print("Latitude: ");
+                           Serial.print(weatherLat);
+                           Serial.print("   ");
                         }
-                        if (useMetric)
+
+                        const float lon = doc["coord"]["lon"];
+
+                        if (!doc["coord"]["lon"].isNull())
                         {
-                           Serial.print(" kph at ");
+                           snprintf(weatherLon, sizeof(weatherLon), "%.6f", lon);
                         } else {
-                           Serial.print(" mph at ");
+                           snprintf(weatherLon, sizeof(weatherLon), "%.6f", "0.000000");
                         }
-                        Serial.print((int)round(wind_deg));
-                        Serial.println("°");
-                     }
 
-                     weatherUnixSunrise = (time_t)(doc["sys"]["sunrise"]) + (time_t)(doc["timezone"]);
-                     weatherUnixSunset = (time_t)(doc["sys"]["sunset"]) + (time_t)(doc["timezone"]);
+                        if (debugWeather)
+                        {
+                           Serial.print("Longitude: ");
+                           Serial.println(weatherLon);
+                        }
 
-                     if (debugWeather)
-                     {
-                        strftime(text, sizeof(text), "Sunrise: %H:%M", gmtime(&weatherUnixSunrise));
-                        strftime(&text[strlen(text)], sizeof(text) - strlen(text), "   Sunset: %H:%M", gmtime(&weatherUnixSunset));
-                        Serial.println(text);
+                        const char* w_main = doc["weather"][0]["main"];
 
-                        Serial.println("");
+                        if (!doc["weather"][0]["main"].isNull())
+                        {
+                           snprintf(weatherConditions, sizeof(weatherConditions), "%s", w_main);
+                        } else {
+                           snprintf(weatherConditions, sizeof(weatherConditions), "%s", "(unavailable)");
+                        }
+
+                        if (debugWeather)
+                        {
+                           Serial.print("Weather: ");
+                           Serial.print(w_main);
+                        }
+
+                        const char* w_description = doc["weather"][0]["description"];
+
+                        if (!doc["weather"][0]["description"].isNull())
+                        {
+                           snprintf(weatherDetails, sizeof(weatherDetails), "%s", w_description);
+                        } else {
+                           snprintf(weatherDetails, sizeof(weatherDetails), "%s", "(unavailable)");
+                        }
+
+                        if (debugWeather)
+                        {
+                           Serial.print(" (");
+                           Serial.print(w_description);
+                           Serial.println(")");
+                        }
+
+                        const float temp = doc["main"]["temp"];
+
+                        if (!doc["main"]["temp"].isNull())
+                        {
+                           weatherTemp = (int)round(temp);
+                        } else {
+                           weatherTemp = 0.00;
+                        }
+
+                        if (debugWeather)
+                        {
+                           Serial.print("Temperature: ");
+                           Serial.print((int)round(temp));
+                           if (useMetric)
+                           {
+                              Serial.print("°C   ");
+                           } else {
+                              Serial.print("°F   ");
+                           }
+                        }
+
+                        const float feels = doc["main"]["feels_like"];
+
+                        if (!doc["main"]["feels_like"].isNull())
+                        {
+                           weatherFeels = (int)round(feels);
+                        } else {
+                           weatherFeels = 0.00;
+                        }
+
+                        if (debugWeather)
+                        {
+                           Serial.print("Feels like: ");
+                           Serial.print((int)round(feels));
+                           if (useMetric)
+                           {
+                              Serial.print("°C   ");
+                           } else {
+                              Serial.print("°F   ");
+                           }
+                        }
+
+                        const int humidity = doc["main"]["humidity"];
+
+                        if (!doc["main"]["humidity"].isNull())
+                        {
+                           weatherHumidity = (int)round(humidity);
+                        } else {
+                           weatherHumidity = 0;
+                        }
+
+                        if (debugWeather)
+                        {
+                           Serial.print("Humidity: ");
+                           Serial.print(humidity);
+                           Serial.println("%");
+                        }
+
+                        const float wind_speed = doc["wind"]["speed"];
+                        const float wind_deg = doc["wind"]["deg"];
+                        const float wind_gust = doc["wind"]["gust"];
+
+                        if (!doc["wind"]["speed"].isNull())
+                        {
+                           weatherWind = (int)round(wind_speed);
+                        } else {
+                           weatherWind = 0;
+                        }
+
+                        if (!doc["wind"]["deg"].isNull())
+                        {
+                           weatherDirection = (int)round(wind_deg);
+                        } else {
+                           weatherDirection = 0;
+                        }
+
+                        if (!doc["wind"]["gust"].isNull())
+                        {
+                           weatherGust = (int)round(wind_gust);
+                        } else {
+                           weatherGust = 0;
+                        }
+
+                        if (debugWeather)
+                        {
+                           Serial.print("Winds: ");
+                           Serial.print((int)round(wind_speed));
+                           if ((int)round(wind_gust) > 0)
+                           {
+                              Serial.print("-");
+                              Serial.print((int)round(wind_gust));
+                           }
+                           if (useMetric)
+                           {
+                              Serial.print(" kph at ");
+                           } else {
+                              Serial.print(" mph at ");
+                           }
+                           Serial.print((int)round(wind_deg));
+                           Serial.println("°");
+                        }
+
+                        weatherUnixSunrise = (time_t)(doc["sys"]["sunrise"]) + (time_t)(doc["timezone"]);
+                        weatherUnixSunset = (time_t)(doc["sys"]["sunset"]) + (time_t)(doc["timezone"]);
+
+                        if (debugWeather)
+                        {
+                           if (!doc["sys"]["sunrise"].isNull() && !doc["sys"]["sunset"].isNull() && !doc["timezone"].isNull())
+                           {
+                              strftime(text, sizeof(text), "Sunrise: %H:%M", gmtime(&weatherUnixSunrise));
+                              strftime(&text[strlen(text)], sizeof(text) - strlen(text), "   Sunset: %H:%M", gmtime(&weatherUnixSunset));
+                           } else {
+                              sprintf(text, "%s", "Sunrise/Sunset: (unavailable)");
+                           }
+                           Serial.println(text);
+
+                           Serial.println("");
+                        }
                      }
                   } else {
                      Serial.println("clientHttp.getString() return payload was empty");
@@ -1730,7 +2083,7 @@ void getWeatherData(void)
                      }
                   }
 
-                  // reset indicators that data is no longer valid
+                  // reset indicators to show that data is no longer valid
                   weatherLocation[0] = 0x00;
                   weatherTemp = 0;
                }
@@ -1741,7 +2094,7 @@ void getWeatherData(void)
                   Serial.println(httpResponseCode);
                }
 
-               // reset indicators that data is no longer valid
+               // reset indicators to show that data is no longer valid
                weatherLocation[0] = 0x00;
                weatherTemp = 0;
 
@@ -1754,7 +2107,7 @@ void getWeatherData(void)
                Serial.print("Error on Weather HTTP begin()");
             }
 
-            // reset indicators that data is no longer valid
+            // reset indicators to show that data is no longer valid
             weatherLocation[0] = 0x00;
             weatherTemp = 0;
 
@@ -1780,7 +2133,7 @@ void getWeatherData(void)
          }
       }
 
-      // reset indicators that data is no longer valid
+      // reset indicators to show that data is no longer valid
       weatherLocation[0] = 0x00;
       weatherTemp = 0;
 
@@ -2445,18 +2798,18 @@ void loop(void)
 
                                  prefs.end();
 
-#if !defined(MWRS_ESP32S3_MINI) && !defined(CARC_V4_ESP32S3_MINI)
-                              } else {
-                                 // if GPS was just enabled on the ESP32-S2-mini (only), then disable Solar fetching (since it is very likely to start failing)
-                                 showMode = (SHOW_MODE_TYPE)(showMode & ~SHOW_MODE_SOLAR_BIT_MASK);
-                                 showSolarSelection = false;
-
-                                 prefs.begin("config", false);
-
-                                 prefs.putInt("showMode", int(showMode));
-
-                                 prefs.end();
-#endif
+                                 //#if !defined(MWRS_ESP32S3_MINI) && !defined(CARC_V4_ESP32S3_MINI)
+                                 //                              } else {
+                                 //                                 // if GPS was just enabled on the ESP32-S2-mini (only), then disable Solar fetching (since it is very likely to start failing)
+                                 //                                 showMode = (SHOW_MODE_TYPE)(showMode & ~SHOW_MODE_SOLAR_BIT_MASK);
+                                 //                                 showSolarSelection = false;
+                                 //
+                                 //                                 prefs.begin("config", false);
+                                 //
+                                 //                                 prefs.putInt("showMode", int(showMode));
+                                 //
+                                 //                                 prefs.end();
+                                 //#endif
 
                               }
                            }
@@ -2628,16 +2981,6 @@ void newDualScreen(void)                                                       /
    tft.drawString(bannerTitle, 140, 7, 4);
    tft.drawRoundRect(1, 1, 318, 110, 10, edgeColor);                           // Draw edge around local time
    tft.drawRoundRect(1, 116, 318, 110, 10, edgeColor);                         // Draw edge around UTC
-
-   tft.setTextColor(labelFGColor, labelBGColor);
-   tft.drawString("B:", 216, 2, 2);
-
-   if (brightness == 0)                                                        // Auto mode?
-   {
-      tft.drawString("A", 228, 2, 2);
-   } else {
-      tft.drawNumber(brightness, 228, 2, 2);
-   }
 
    tft.setTextColor(labelFGColor, labelBGColor);
    tft.drawString("B:", 216, 2, 2);
@@ -3366,6 +3709,11 @@ void readSettings(void)
    if (prefs.isKey("sBGColorIdx"))
    {
       screenBGColorIdx = prefs.getInt("sBGColorIdx", DEFAULT_SCREEN_BG_COLOR_IDX);
+
+      if ((screenBGColorIdx < 0) || (screenBGColorIdx >= (sizeof(Colors) / sizeof(Colors[0]))))
+      {
+         screenBGColorIdx = DEFAULT_SCREEN_BG_COLOR_IDX;
+      }
    } else {
       screenBGColorIdx = DEFAULT_SCREEN_BG_COLOR_IDX;
       prefs.putInt("sBGColorIdx", screenBGColorIdx);
@@ -3374,6 +3722,11 @@ void readSettings(void)
    if (prefs.isKey("tColorIdx"))
    {
       timeColorIdx = prefs.getInt("tColorIdx", DEFAULT_TIME_COLOR_IDX);
+
+      if ((timeColorIdx < 0) || (timeColorIdx >= (sizeof(Colors) / sizeof(Colors[0]))))
+      {
+         timeColorIdx = DEFAULT_TIME_COLOR_IDX;
+      }
    } else {
       timeColorIdx = DEFAULT_TIME_COLOR_IDX;
       prefs.putInt("tColorIdx", timeColorIdx);
@@ -3382,6 +3735,11 @@ void readSettings(void)
    if (prefs.isKey("dColorIdx"))
    {
       dateColorIdx = prefs.getInt("dColorIdx", DEFAULT_DATE_COLOR_IDX);
+
+      if ((dateColorIdx < 0) || (dateColorIdx >= (sizeof(Colors) / sizeof(Colors[0]))))
+      {
+         dateColorIdx = DEFAULT_DATE_COLOR_IDX;
+      }
    } else {
       dateColorIdx = DEFAULT_DATE_COLOR_IDX;
       prefs.putInt("dColorIdx", dateColorIdx);
@@ -3390,6 +3748,11 @@ void readSettings(void)
    if (prefs.isKey("lFGColorIdx"))
    {
       labelFGColorIdx = prefs.getInt("lFGColorIdx", DEFAULT_LABEL_FGCOLOR_IDX);
+
+      if ((labelFGColorIdx < 0) || (labelFGColorIdx >= (sizeof(Colors) / sizeof(Colors[0]))))
+      {
+         labelFGColorIdx = DEFAULT_LABEL_FGCOLOR_IDX;
+      }
    } else {
       labelFGColorIdx = DEFAULT_LABEL_FGCOLOR_IDX;
       prefs.putInt("lFGColorIdx", labelFGColorIdx);
@@ -3398,6 +3761,11 @@ void readSettings(void)
    if (prefs.isKey("lBGColorIdx"))
    {
       labelBGColorIdx = prefs.getInt("lBGColorIdx", DEFAULT_LABEL_BGCOLOR_IDX);
+
+      if ((labelBGColorIdx < 0) || (labelBGColorIdx >= (sizeof(Colors) / sizeof(Colors[0]))))
+      {
+         labelBGColorIdx = DEFAULT_LABEL_BGCOLOR_IDX;
+      }
    } else {
       labelBGColorIdx = DEFAULT_LABEL_BGCOLOR_IDX;
       prefs.putInt("lBGColorIdx", labelBGColorIdx);
@@ -3406,6 +3774,11 @@ void readSettings(void)
    if (prefs.isKey("eColorIdx"))
    {
       edgeColorIdx = prefs.getInt("eColorIdx", DEFAULT_EDGE_COLOR_IDX);
+
+      if ((edgeColorIdx < 0) || (edgeColorIdx >= (sizeof(Colors) / sizeof(Colors[0]))))
+      {
+         edgeColorIdx = DEFAULT_EDGE_COLOR_IDX;
+      }
    } else {
       edgeColorIdx = DEFAULT_EDGE_COLOR_IDX;
       prefs.putInt("eColorIdx", edgeColorIdx);
@@ -3414,6 +3787,11 @@ void readSettings(void)
    if (prefs.isKey("nColorIdx"))
    {
       normalColorIdx = prefs.getInt("nColorIdx", DEFAULT_NORMAL_COLOR_IDX);
+
+      if ((normalColorIdx < 0) || (normalColorIdx >= (sizeof(Colors) / sizeof(Colors[0]))))
+      {
+         normalColorIdx = DEFAULT_NORMAL_COLOR_IDX;
+      }
    } else {
       normalColorIdx = DEFAULT_NORMAL_COLOR_IDX;
       prefs.putInt("nColorIdx", normalColorIdx);
@@ -3422,6 +3800,11 @@ void readSettings(void)
    if (prefs.isKey("mColorIdx"))
    {
       mediumColorIdx = prefs.getInt("mColorIdx", DEFAULT_MEDIUM_COLOR_IDX);
+
+      if ((mediumColorIdx < 0) || (mediumColorIdx >= (sizeof(Colors) / sizeof(Colors[0]))))
+      {
+         mediumColorIdx = DEFAULT_MEDIUM_COLOR_IDX;
+      }
    } else {
       mediumColorIdx = DEFAULT_MEDIUM_COLOR_IDX;
       prefs.putInt("mColorIdx", mediumColorIdx);
@@ -3430,6 +3813,11 @@ void readSettings(void)
    if (prefs.isKey("hColorIdx"))
    {
       highColorIdx = prefs.getInt("hColorIdx", DEFAULT_HIGH_COLOR_IDX);
+
+      if ((highColorIdx < 0) || (highColorIdx >= (sizeof(Colors) / sizeof(Colors[0]))))
+      {
+         highColorIdx = DEFAULT_HIGH_COLOR_IDX;
+      }
    } else {
       highColorIdx = DEFAULT_HIGH_COLOR_IDX;
       prefs.putInt("hColorIdx", highColorIdx);
@@ -3438,6 +3826,11 @@ void readSettings(void)
    if (prefs.isKey("lColorIdx"))
    {
       lostColorIdx = prefs.getInt("lColorIdx", DEFAULT_LOST_COLOR_IDX);
+
+      if ((lostColorIdx < 0) || (lostColorIdx >= (sizeof(Colors) / sizeof(Colors[0]))))
+      {
+         lostColorIdx = DEFAULT_LOST_COLOR_IDX;
+      }
    } else {
       lostColorIdx = DEFAULT_LOST_COLOR_IDX;
       prefs.putInt("lColorIdx", lostColorIdx);
@@ -3446,6 +3839,11 @@ void readSettings(void)
    if (prefs.isKey("wColorIdx"))
    {
       warningColorIdx = prefs.getInt("wColorIdx", DEFAULT_WARNING_COLOR_IDX);
+
+      if ((warningColorIdx < 0) || (warningColorIdx >= (sizeof(Colors) / sizeof(Colors[0]))))
+      {
+         warningColorIdx = DEFAULT_WARNING_COLOR_IDX;
+      }
    } else {
       warningColorIdx = DEFAULT_WARNING_COLOR_IDX;
       prefs.putInt("wColorIdx", warningColorIdx);
@@ -7343,66 +7741,121 @@ void webSetColors(AsyncWebServerRequest * request)
    {
       String screenBGColorIdxStr = request->getParam("sBGColorIdx", true)->value();
       screenBGColorIdx = screenBGColorIdxStr.toInt();
+
+      if ((screenBGColorIdx < 0) || (screenBGColorIdx >= (sizeof(Colors) / sizeof(Colors[0]))))
+      {
+         screenBGColorIdx = DEFAULT_SCREEN_BG_COLOR_IDX;
+      }
    }
 
    if (request->hasParam("tColorIdx", true))
    {
       String timeColorIdxStr = request->getParam("tColorIdx", true)->value();
       timeColorIdx = timeColorIdxStr.toInt();
+
+      if ((timeColorIdx < 0) || (timeColorIdx >= (sizeof(Colors) / sizeof(Colors[0]))))
+      {
+         timeColorIdx = DEFAULT_TIME_COLOR_IDX;
+      }
    }
 
    if (request->hasParam("dColorIdx", true))
    {
       String dateColorIdxStr = request->getParam("dColorIdx", true)->value();
       dateColorIdx = dateColorIdxStr.toInt();
+
+      if ((dateColorIdx < 0) || (dateColorIdx >= (sizeof(Colors) / sizeof(Colors[0]))))
+      {
+         dateColorIdx = DEFAULT_DATE_COLOR_IDX;
+      }
    }
 
    if (request->hasParam("lFGColorIdx", true))
    {
       String labelFGColorIdxStr = request->getParam("lFGColorIdx", true)->value();
       labelFGColorIdx = labelFGColorIdxStr.toInt();
+
+      if ((labelFGColorIdx < 0) || (labelFGColorIdx >= (sizeof(Colors) / sizeof(Colors[0]))))
+      {
+         labelFGColorIdx = DEFAULT_LABEL_FGCOLOR_IDX;
+      }
    }
 
    if (request->hasParam("lBGColorIdx", true))
    {
       String labelBGColorIdxStr = request->getParam("lBGColorIdx", true)->value();
       labelBGColorIdx = labelBGColorIdxStr.toInt();
+
+      if ((labelBGColorIdx < 0) || (labelBGColorIdx >= (sizeof(Colors) / sizeof(Colors[0]))))
+      {
+         labelBGColorIdx = DEFAULT_LABEL_BGCOLOR_IDX;
+      }
    }
 
    if (request->hasParam("eColorIdx", true))
    {
       String edgeColorIdxStr = request->getParam("eColorIdx", true)->value();
       edgeColorIdx = edgeColorIdxStr.toInt();
+
+      if ((edgeColorIdx < 0) || (edgeColorIdx >= (sizeof(Colors) / sizeof(Colors[0]))))
+      {
+         edgeColorIdx = DEFAULT_EDGE_COLOR_IDX;
+      }
    }
 
    if (request->hasParam("nColorIdx", true))
    {
       String normalColorIdxStr = request->getParam("nColorIdx", true)->value();
       normalColorIdx = normalColorIdxStr.toInt();
+
+      if ((normalColorIdx < 0) || (normalColorIdx >= (sizeof(Colors) / sizeof(Colors[0]))))
+      {
+         normalColorIdx = DEFAULT_NORMAL_COLOR_IDX;
+      }
    }
 
    if (request->hasParam("mColorIdx", true))
    {
       String mediumColorIdxStr = request->getParam("mColorIdx", true)->value();
       mediumColorIdx = mediumColorIdxStr.toInt();
+
+      if ((mediumColorIdx < 0) || (mediumColorIdx >= (sizeof(Colors) / sizeof(Colors[0]))))
+      {
+         mediumColorIdx = DEFAULT_MEDIUM_COLOR_IDX;
+      }
    }
 
    if (request->hasParam("hColorIdx", true))
    {
       String highColorIdxStr = request->getParam("hColorIdx", true)->value();
       highColorIdx = highColorIdxStr.toInt();
+
+      if ((highColorIdx < 0) || (highColorIdx >= (sizeof(Colors) / sizeof(Colors[0]))))
+      {
+         highColorIdx = DEFAULT_HIGH_COLOR_IDX;
+      }
    }
 
    if (request->hasParam("lColorIdx", true))
    {
       String lostColorIdxStr = request->getParam("lColorIdx", true)->value();
       lostColorIdx = lostColorIdxStr.toInt();
+
+      if ((lostColorIdx < 0) || (lostColorIdx >= (sizeof(Colors) / sizeof(Colors[0]))))
+      {
+         lostColorIdx = DEFAULT_LOST_COLOR_IDX;
+      }
    }
 
    if (request->hasParam("wColorIdx", true))
    {
       String warningColorIdxStr = request->getParam("wColorIdx", true)->value();
       warningColorIdx = warningColorIdxStr.toInt();
+
+      if ((warningColorIdx < 0) || (warningColorIdx >= (sizeof(Colors) / sizeof(Colors[0]))))
+      {
+         warningColorIdx = DEFAULT_WARNING_COLOR_IDX;
+      }
    }
 
    // check the set colors to defaults selection
@@ -8115,7 +8568,7 @@ void webSetNetwork(AsyncWebServerRequest * request)
          // if the new AP SSID is different
          if (String(apSSID) != new_ap_ssid)
          {
-            strcpy(apSSID, new_ap_ssid.c_str());
+            strncpy(apSSID, new_ap_ssid.c_str(), sizeof(apSSID));
 
             prefs.putString("apName", String(apSSID));
 
@@ -8123,7 +8576,7 @@ void webSetNetwork(AsyncWebServerRequest * request)
             itIsTimeToWiFi = true;
          }
       } else {
-         strcpy(apSSID, DEFAULT_AP_NAME);
+         strncpy(apSSID, DEFAULT_AP_NAME, sizeof(apSSID));
 
          prefs.putString("apName", String(apSSID));
 
@@ -8158,33 +8611,32 @@ void webSetNetwork(AsyncWebServerRequest * request)
          // request a WiFi restart
          itIsTimeToWiFi = true;
       }
+   }
 
+   // Save user name and password
+   if (request->hasParam("username", true) && request->hasParam("password", true))
+   {
+      loginUsername = request->getParam("username", true)->value();
+      loginPassword = request->getParam("password", true)->value();
 
-      // Save user name and password
-      if (request->hasParam("username", true) && request->hasParam("password", true))
+      prefs.putString("loginusername", loginUsername);
+      prefs.putString("loginpassword", loginPassword);
+   }
+
+   for (int j = 0 ; j < NUM_WIFI_SLOTS ; j++)
+   {
+      char nameSSID[16], namePASS[16];
+
+      sprintf(nameSSID, "wifissid%d", j + 1);
+      sprintf(namePASS, "wifipass%d", j + 1);
+
+      if (request->hasParam(nameSSID, true) && request->hasParam(namePASS, true))
       {
-         loginUsername = request->getParam("username", true)->value();
-         loginPassword = request->getParam("password", true)->value();
-
-         prefs.putString("loginusername", loginUsername);
-         prefs.putString("loginpassword", loginPassword);
-      }
-
-      for (int j = 0 ; j < NUM_WIFI_SLOTS ; j++)
-      {
-         char nameSSID[16], namePASS[16];
-
-         sprintf(nameSSID, "wifissid%d", j + 1);
-         sprintf(namePASS, "wifipass%d", j + 1);
-
-         if (request->hasParam(nameSSID, true) && request->hasParam(namePASS, true))
-         {
-            String ssid = request->getParam(nameSSID, true)->value();
-            String pass = request->getParam(namePASS, true)->value();
-            prefs.putString(nameSSID, ssid);
-            prefs.putString(namePASS, pass);
-            haveSSID |= ssid != "" && pass != "";
-         }
+         String ssid = request->getParam(nameSSID, true)->value();
+         String pass = request->getParam(namePASS, true)->value();
+         prefs.putString(nameSSID, ssid);
+         prefs.putString(namePASS, pass);
+         haveSSID |= ssid != "" && pass != "";
       }
    }
 
@@ -8404,7 +8856,7 @@ void wifiInitAP(void)
 
    if (prefs.isKey("apName"))
    {
-      strcpy(apSSID, (prefs.getString("apName", String(DEFAULT_AP_NAME))).c_str());
+      strncpy(apSSID, (prefs.getString("apName", String(DEFAULT_AP_NAME))).c_str(), sizeof(apSSID));
    }
 
    if (prefs.isKey("apChannel"))
